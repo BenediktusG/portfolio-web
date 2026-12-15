@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import { profile, groups, highlights, timeline, chips } from '../data/portfolio';
+
+const title = `${profile.name} | ${profile.title}`;
+const description = `${profile.name}, fourth-year Informatics student looking for a software engineering internship or entry-level role. Competitive programmer with an ICPC Honorable Mention and an INC Silver Medal, data engineer at DSITD, five projects. Take a short tour or read the full list.`;
+const L = profile.links;
+const stack = groups.map((g, j) => ({ ...g, j }));
+---
+<Base title={title} description={description}>
+<a class="skip" href="#main">Skip to content</a>
+<header class="strip"><div class="wrap"><b>{profile.short}</b><nav><a href="#tour" class="tourlink" hidden>Tour</a><a href="#list">Full list</a><a href={L.github}>GitHub</a><a href={L.linkedin}>LinkedIn</a><a href={L.codeforces}>Codeforces</a><a class="btn small" href={`mailto:${profile.email}`}>Email me</a></nav></div></header>
+<main id="main">
+<section class="wrap hero" id="top">
+  <div>
+    <h1>{profile.name}</h1>
+    <p class="lead">Software engineer and competitive programmer, a fourth-year Informatics student in Makassar looking for an internship or entry-level role.</p>
+    <ul class="proofs" aria-label="Highlights">
+      {highlights.map((h, i) => (
+        <li style={`--i:${i}`}><a href={h.href} style={`--c:var(--${h.cat})`}><i></i><span>{h.title}<small>{h.sub}</small></span></a></li>
+      ))}
+    </ul>
+    <p class="actions"><a class="btn tourbtn" href="#tour">Take the 1-minute tour</a><a class="btn ghost" href="#list">Read the full list</a><span class="ext"><a href={L.github}>GitHub</a><a href={L.linkedin}>LinkedIn</a><a href={L.codeforces}>Codeforces</a></span></p>
+  </div>
+  <div>
+    <div class="scene" id="scene"><div class="stack" id="stack">
+      {stack.map((g) => (
+        <a class="slab" href={`#${g.anchor}`} data-j={g.j} style={`--i:${g.j};--c:var(--${g.id})`}><i></i><b>{g.name}</b><span>{g.countLabel}</span></a>
+      ))}
+    </div></div>
+    <p class="scene-note">Select a layer to jump to it.</p>
+  </div>
+</section>
+
+<section class="wrap when" aria-labelledby="h-when">
+  <h2 id="h-when">From January to August 2026 I studied, prepared for contests, taught and worked at once.</h2>
+  <div class="gantt" id="gantt">
+    <div class="ticks" aria-hidden="true"><span style="left:4%">2025</span><span style="left:52%">2026</span><span style="left:100%">Dec 2026</span></div>
+    <div class="band" aria-hidden="true"><em>All four at once</em></div>
+    {timeline.map((r, i) => (
+      <div class="row" style={`--c:var(--${r.cat});--i:${i}`}><p>{r.title}<small>{r.when}</small></p><div class="track"><i class={r.approx ? 'approx' : undefined} style={`--l:${r.l}%;--w:${r.w}%`}></i></div></div>
+    ))}
+  </div>
+</section>
+
+<section class="tour" id="tour" aria-label="Tour of the work, four groups">
+  <div class="pin" id="pin"></div>
+</section>
+
+<section class="listsec" id="list" aria-labelledby="h-list"><div class="wrap">
+  <h2 id="h-list">The full list</h2>
+  <p class="tools"><button type="button" class="btn" id="print">Print or save as PDF</button></p>
+  <div class="groups" id="groups">
+    {groups.map((g) => (
+      <section id={g.anchor} data-cat={g.id} data-name={g.name}><h2>{g.name}</h2><p class="blurb">{g.blurb}</p><ol>
+        {g.items.map((it) => (
+          <li id={it.id}><h3>{it.title}</h3><p class="meta">{it.meta}</p>{(it.text || it.link) && <p class="txt">{it.text}{it.link && <>{it.text ? ' ' : ''}<a href={it.link.href}>{it.link.label}</a></>}</p>}</li>
+        ))}
+      </ol>{g.footer && <p class="meta" style="margin-top:.9rem">{g.footer.text}<a href={g.footer.href}>{g.footer.label}</a></p>}</section>
+    ))}
+  </div>
+</div></section>
+
+<section class="final" id="contact" aria-labelledby="h-c"><div class="wrap">
+  <h2 id="h-c">There’s room on this map for a team.</h2>
+  <a class="btn" href={`mailto:${profile.email}?subject=Software%20engineer%20role`}>Email me</a>
+  <p class="mail">benediktus.gianto.jarod<wbr>@gmail.com</p>
+  <p class="links"><a href={L.github}>GitHub</a><a href={L.linkedin}>LinkedIn</a><a href={L.codeforces}>Codeforces</a></p>
+  <ul class="chips">
+    {chips.map((c) => (<><li class="grp">{c.group}</li>{c.items.map((x) => <li>{x}</li>)}</>))}
+  </ul>
+</div></section>
+</main>
+<script>import '../scripts/main.js';</script>
+</Base>
