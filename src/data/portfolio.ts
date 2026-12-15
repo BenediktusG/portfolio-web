@@ -8,7 +8,7 @@ export const profile = {
     linkedin: 'https://linkedin.com/in/benediktus-gianto',
     codeforces: 'https://codeforces.com/profile/BenGJ',
   },
-  gpa: '3.96',
+  gpa: '3.97',
 };
 
 export interface Item {
