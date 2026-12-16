@@ -115,7 +115,7 @@
     s.panel.classList.remove('show');
     if (k === -1) return;
     s.timer = setTimeout(() => {
-      if (k === 'final') s.panel.innerHTML = `<span class="tag">The whole sky</span><h2>${C} groups, ${TOTAL} points.</h2><p class="close">Competition, job experience, projects, and study, each joined into its own constellation. The open point in the middle is the next role.</p><ul class="key">${cats.map(e => `<li style="--c:${e.col}">${e.name}</li>`).join('')}</ul><a class="btn" href="#contact" tabindex="-1">Let’s talk</a>`;
+      if (k === 'final') s.panel.innerHTML = `<span class="tag">The whole sky</span><h2>${C} groups, ${TOTAL} points.</h2><p class="close">Competition, job experience, projects, and study, each joined into its own constellation. The open point in the middle is the next opportunity.</p><ul class="key">${cats.map(e => `<li style="--c:${e.col}">${e.name}</li>`).join('')}</ul><a class="btn" href="#contact" tabindex="-1">Let’s talk</a>`;
       else { const g = cats[k]; s.panel.innerHTML = `<span class="tag" style="--c:${g.col}">Group ${k + 1} of ${C}</span><h2>${g.name}</h2><p class="blurb">${g.blurb}</p><ol class="rows" style="--c:${g.col}">${g.rows.map((r, i) => `<li style="--i:${i};--n:'${i + 1}'">${r}</li>`).join('')}</ol>`; s.holdT[k] = performance.now(); kick(); }
       s.panel.querySelectorAll('a').forEach(a => a.tabIndex = -1); s.panel.classList.add('show');
     }, 220);

@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { profile, groups, highlights, timeline, chips } from '../data/portfolio';
 
 const title = `${profile.name} | ${profile.title}`;
-const description = `${profile.name}, fourth-year Informatics student looking for a software engineering internship or entry-level role. Competitive programmer with an ICPC Honorable Mention and an INC Silver Medal, data engineer at DSITD, three projects. Take a short tour or read the full list.`;
+const description = `${profile.name}, fourth-year Informatics student open to software engineering internships and entry-level opportunities. Competitive programmer with an ICPC Honorable Mention and an INC Silver Medal, data engineer at DSITD, three projects. Take a short tour or read the full list.`;
 const L = profile.links;
 const stack = groups.map((g, j) => ({ ...g, j }));
 ---
@@ -14,7 +14,7 @@ const stack = groups.map((g, j) => ({ ...g, j }));
 <section class="wrap hero" id="top">
   <div>
     <h1>{profile.name}</h1>
-    <p class="lead">Software engineer and competitive programmer, a fourth-year Informatics student in Makassar looking for an internship or entry-level role.</p>
+    <p class="lead">Software engineer and competitive programmer, a fourth-year Informatics student in Makassar, open to internships and entry-level opportunities.</p>
     <ul class="proofs" aria-label="Highlights">
       {highlights.map((h, i) => (
         <li style={`--i:${i}`}><a href={h.href} style={`--c:var(--${h.cat})`}><i></i><span>{h.title}<small>{h.sub}</small></span></a></li>
@@ -63,7 +63,7 @@ const stack = groups.map((g, j) => ({ ...g, j }));
 
 <section class="final" id="contact" aria-labelledby="h-c"><div class="wrap">
   <h2 id="h-c">There’s room on this map for a team.</h2>
-  <a class="btn" href={`mailto:${profile.email}?subject=Software%20engineer%20role`}>Email me</a>
+  <a class="btn" href={`mailto:${profile.email}?subject=Opportunity`}>Email me</a>
   <p class="mail">benediktus.gianto.jarod<wbr>@gmail.com</p>
   <p class="links"><a href={L.github}>GitHub</a><a href={L.linkedin}>LinkedIn</a><a href={L.codeforces}>Codeforces</a></p>
   <ul class="chips">
