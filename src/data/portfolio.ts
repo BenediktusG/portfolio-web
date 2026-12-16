@@ -61,18 +61,6 @@ const work: Item[] = [
 
 const projects: Item[] = [
   {
-    title: 'AtomicBook',
-    meta: '2026 · Go, PostgreSQL, Redis, Docker, k6',
-    text: 'Ticket booking API. PostgreSQL row locks stop concurrent bookings from overselling an event, and Redis serves event reads.',
-    link: { href: `${gh}/atomic-book`, label: 'GitHub' },
-  },
-  {
-    title: 'Multi-tenant task manager',
-    meta: '2025 · Node.js, Express, Prisma, Socket.IO, Redis',
-    text: 'REST and WebSocket API with separate workspaces for each tenant and real-time task updates.',
-    link: { href: `${gh}/task-manager`, label: 'GitHub' },
-  },
-  {
     title: 'Telco Match',
     meta: '2025 · Team project · Python, TensorFlow, ONNX, TypeScript',
     text: 'Offer recommendation system for a telecom company. An MLP model turns customer behavior into an embedding, which is matched to offers by cosine similarity, and results are served through a website and an API. My role: backend and project manager. The source code is not public.',
@@ -134,7 +122,7 @@ export const groups: Group[] = [
   },
   {
     id: 'project', anchor: 'g-project', name: 'Projects',
-    blurb: `${word(projects.length)} projects: two backend APIs, two team projects (a data pipeline and an offer recommender), and a thesis in progress.`,
+    blurb: `${word(projects.length)} projects: two team projects (an offer recommender and a data pipeline) and a thesis in progress.`,
     countLabel: `${projects.length} projects`, items: projects,
   },
   {
@@ -147,7 +135,7 @@ export const groups: Group[] = [
 export const highlights = [
   { href: '#g-contest', cat: 'contest', title: 'ICPC Honorable Mention, INC Silver Medal', sub: 'Both 2026 · six contest results in total' },
   { href: '#item-dsitd', cat: 'work', title: 'Data Engineer, DSITD', sub: 'Jan to Sep 2026 · Mage AI and ClickHouse pipelines' },
-  { href: '#g-project', cat: 'project', title: `${word(projects.length)} projects in Go, Node.js and Python`, sub: 'Backend APIs, a team data pipeline, a thesis in progress' },
+  { href: '#g-project', cat: 'project', title: `${word(projects.length)} projects in Python and Go`, sub: 'An offer recommender, a team data pipeline, a thesis in progress' },
   { href: '#item-degree', cat: 'learn', title: `GPA ${profile.gpa}, Beasiswa Unggulan awardee`, sub: 'Informatics Engineering, Hasanuddin University' },
 ];
 
