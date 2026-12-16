@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { profile } from '../../data/portfolio';
 
 const title = `Telco Match case study | ${profile.name}`;
-const description = 'Case study of Telco Match, a team project that recommends telecom offers from customer behavior with an MLP embedding and cosine similarity, served through a website and an API.';
+const description = 'Case study of Telco Match, the Best Capstone project of Asah led by Dicoding in association with Accenture. A team project that recommends telecom offers from customer behavior with an MLP embedding and cosine similarity, served through a website and an API.';
 const metrics = [
   { k: 'Accuracy', v: '96.4%' },
   { k: 'Precision', v: '96.5%' },
@@ -35,8 +35,18 @@ const features = [
     <div><dt>Type</dt><dd>Team project, five people</dd></div>
     <div><dt>My role</dt><dd>Backend and project manager</dd></div>
     <div><dt>Year</dt><dd>2025</dd></div>
+    <div><dt>Award</dt><dd>Best Capstone, Asah 2025</dd></div>
     <div><dt>Source</dt><dd>Not public</dd></div>
   </dl>
+</section>
+
+<section class="wrap sec award" aria-labelledby="h-award">
+  <div>
+    <h2 id="h-award">Best Capstone, Asah 2025</h2>
+    <p>Telco Match was our capstone in <b>Asah led by Dicoding in association with Accenture</b>. Team A25-CS009 was selected as the Best Capstone Project, and the certificate was issued on 14 January 2026.</p>
+    <p class="actions"><a class="btn ghost" href="https://drive.google.com/file/d/1OTzUX73YQNbCx3eSk6FX1sxdcK_4ZUV_/view?usp=sharing">Open the certificate (PDF)</a></p>
+  </div>
+  <a class="cert" href="/img/asah-best-capstone.jpg"><img src="/img/asah-best-capstone.jpg" width="1800" height="1273" alt="Best Capstone award certificate from Asah led by Dicoding in association with Accenture, awarded to Benediktus Gianto Jarod and team A25-CS009 for Telco - Product Recommendation Offer based on Customer Behaviour, dated 14 January 2026." loading="lazy"></a>
 </section>
 
 <section class="wrap sec" aria-labelledby="h-problem">
@@ -172,8 +182,12 @@ const features = [
 .phases b{color:var(--learn);min-width:4.5rem}
 .phases span{font-weight:700}
 .cs .actions{margin-top:1.4rem}
+.award{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:1.5rem 2.5rem;align-items:center}
+.cert{display:block;border-radius:.9rem;overflow:hidden;box-shadow:0 24px 50px -22px #000c;transition:translate .25s var(--out)}
+.cert:hover{translate:0 -4px}
+.cert img{display:block;width:100%;height:auto}
 @media (max-width:56rem){
-  .cols,.stack3,.three{grid-template-columns:1fr}
+  .cols,.stack3,.three,.award{grid-template-columns:1fr}
   .flow,.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
   .features{grid-template-columns:1fr}
 }
