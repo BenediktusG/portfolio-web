@@ -1,0 +1,116 @@
+---
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { profile } from '../../data/portfolio';
+
+const repo = `${profile.links.github}/bitcoin-realtime-big-data`;
+const title = `Real-time Bitcoin pipeline case study | ${profile.name}`;
+const description = 'Case study of a team big-data project: simulated Bitcoin orders stream through Kafka and Spark Structured Streaming into ClickHouse, with a Random Forest predicting the price 60 seconds ahead and Grafana and Streamlit dashboards on top.';
+
+const stages = [
+  { b: 'Producer', s: 'Python script emits one simulated order a second to a Kafka topic' },
+  { b: 'Kafka', s: 'Holds the stream. ClickHouse reads it with a Kafka engine table' },
+  { b: 'Spark Structured Streaming', s: 'Keeps the last 60 seconds per stream, builds features, runs the model' },
+  { b: 'ClickHouse', s: 'Stores orders, features, predictions and hourly aggregates' },
+  { b: 'Grafana and Streamlit', s: 'Show price, volume, predicted against actual close, and prediction error' },
+];
+const features = [
+  'Previous second’s volume',
+  'Price change since the previous second',
+  'Distance to the 5-second and 60-second mean',
+  'Distance to the 60-second high and low',
+  'Standard deviation of price over 60 seconds',
+  'Volume sum over 60 seconds',
+  'Price change over 60 seconds',
+];
+const infra = [
+  { g: 'Streaming', i: ['Apache Kafka 7.4', 'ZooKeeper', 'Spark Structured Streaming'] },
+  { g: 'Compute and storage', i: ['Apache Spark 3.5.3 master and worker', 'Hadoop HDFS', 'ClickHouse 24.3'] },
+  { g: 'Serving', i: ['Grafana', 'Streamlit', 'Docker Compose'] },
+];
+const decisions = [
+  { t: 'Stateful stream instead of a windowed job', d: 'The first version computed features with a windowed query. We rewrote it as a stateful stream that keeps the last 60 seconds of each stream in Spark state, so each new order updates its features from that state.' },
+  { t: 'Warm start from ClickHouse', d: 'When the state is empty, for example after a restart, the job reads the previous minute from ClickHouse before it computes features, so predictions do not start with a gap.' },
+  { t: 'Predict the change, not the price', d: 'The model’s target is the close 60 seconds ahead minus the close now. The stored prediction is the current close plus that change.' },
+  { t: 'Pre-aggregate for dashboards', d: 'Materialized views roll orders, features and predictions up to hourly AggregatingMergeTree tables, so the hourly view does not scan raw rows.' },
+  { t: 'Safe re-runs', d: 'Features and predictions go into ReplacingMergeTree tables and preprocessing loads incrementally, so re-running a step does not duplicate rows.' },
+  { t: 'Separate database users', d: 'Spark and Grafana each get their own ClickHouse user, created by the setup script, instead of sharing the admin account.' },
+];
+---
+<CaseStudy title={title} description={description}>
+<section class="wrap head">
+  <p class="crumb"><a href="/#g-project">Projects</a> / Case study</p>
+  <h1>Real-time Bitcoin pipeline</h1>
+  <p class="lead">A streaming data platform for Bitcoin order data. Orders flow through Kafka and Spark into ClickHouse, a model predicts the price a minute ahead, and dashboards compare the prediction with what happened.</p>
+  <dl class="facts">
+    <div><dt>Type</dt><dd>Team project</dd></div>
+    <div><dt>My part</dt><dd>Cloud infrastructure</dd></div>
+    <div><dt>Year</dt><dd>2026</dd></div>
+    <div><dt>Code</dt><dd><a href={repo}>GitHub</a></dd></div>
+  </dl>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-goal">
+  <h2 id="h-goal">The goal</h2>
+  <div class="cols">
+    <div>
+      <p>Build an end-to-end pipeline that ingests a continuous stream, keeps a history too large to hold in memory, serves live and historical views, and runs a model on the live stream.</p>
+      <p>The data is a plain time series of open, high, low, close and volume. The pipeline matters more than the market.</p>
+    </div>
+    <aside class="card">
+      <h3>A note on the data</h3>
+      <p>History comes from a 2025 to 2026 price CSV. The live stream is simulated: the producer starts at 65,000 and moves the price by a random step of up to 0.1% each second. So the live predictions test the pipeline, not a trading strategy.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-arch">
+  <h2 id="h-arch">Architecture</h2>
+  <p class="intro">Five stages, all running as containers in one Docker Compose stack.</p>
+  <ol class="flow">
+    {stages.map((x) => <li><b>{x.b}</b><span>{x.s}</span></li>)}
+  </ol>
+  <p>The history takes a second path. A loader reads the CSV into ClickHouse in chunks of 500,000 rows so memory stays flat. A preprocessing step then builds the training features, and Spark trains a Random Forest on them and saves the model to HDFS. The streaming job loads that model from HDFS.</p>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-model">
+  <h2 id="h-model">The model</h2>
+  <div class="cols">
+    <div>
+      <p>A Spark ML Random Forest regressor with 75 trees and a maximum depth of 6. It trains on a time-based split, so the test set is later than the training set.</p>
+      <p>Spark reports RMSE, MAE and R² after training. I have left those numbers out because they were not recorded for this page, and because on simulated data they would not say much about real markets.</p>
+    </div>
+    <aside class="card">
+      <h3>Features per second</h3>
+      <ul class="plain">
+        {features.map((f) => <li>{f}</li>)}
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-decisions">
+  <h2 id="h-decisions">Design decisions</h2>
+  <ul class="features">
+    {decisions.map((d) => <li><h3>{d.t}</h3><p>{d.d}</p></li>)}
+  </ul>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-dash">
+  <h2 id="h-dash">Dashboards</h2>
+  <p>Grafana reads the raw and hourly tables. A Streamlit app has two tabs, Realtime and Hourly Historical. Each shows the close price, trading volume, actual against predicted close, prediction error, and a feature monitoring panel.</p>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-stack">
+  <h2 id="h-stack">Tech stack</h2>
+  <div class="stack3">
+    {infra.map((s) => <div class="card"><h3>{s.g}</h3><ul class="chips">{s.i.map((x) => <li>{x}</li>)}</ul></div>)}
+  </div>
+  <p class="fine">Python throughout: confluent-kafka, PySpark, pandas, clickhouse-connect.</p>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-role">
+  <h2 id="h-role">My part</h2>
+  <p>My part was the cloud infrastructure: the container stack that runs Kafka, Spark, HDFS, ClickHouse and Grafana, with limits on memory and CPU for the heavy services.</p>
+  <p class="actions"><a class="btn" href={repo}>See the code on GitHub</a><a class="btn ghost" href="/#g-project">Back to all projects</a></p>
+</section>
+</CaseStudy>

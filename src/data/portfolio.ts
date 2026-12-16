@@ -70,7 +70,7 @@ const projects: Item[] = [
     title: 'Real-time Bitcoin pipeline',
     meta: '2026 · Team project · Kafka, Spark, ClickHouse, Grafana, Python',
     text: 'My part: cloud infrastructure. Simulated order data streams through Kafka into Spark and ClickHouse.',
-    link: { href: `${gh}/bitcoin-realtime-big-data`, label: 'GitHub' },
+    link: { href: '/case-studies/bitcoin-pipeline', label: 'Read the case study' },
   },
   {
     title: 'Post-quantum JWT benchmark',
