@@ -64,6 +64,7 @@ const projects: Item[] = [
     title: 'Telco Match',
     meta: '2025 · Team project · Python, TensorFlow, ONNX, TypeScript',
     text: 'Offer recommendation system for a telecom company. An MLP model turns customer behavior into an embedding, which is matched to offers by cosine similarity, and results are served through a website and an API. My role: backend and project manager. The source code is not public.',
+    link: { href: '/case-studies/telco-match', label: 'Read the case study' },
   },
   {
     title: 'Real-time Bitcoin pipeline',

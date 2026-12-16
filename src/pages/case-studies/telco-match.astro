@@ -1,0 +1,181 @@
+---
+import Base from '../../layouts/Base.astro';
+import { profile } from '../../data/portfolio';
+
+const title = `Telco Match case study | ${profile.name}`;
+const description = 'Case study of Telco Match, a team project that recommends telecom offers from customer behavior with an MLP embedding and cosine similarity, served through a website and an API.';
+const metrics = [
+  { k: 'Accuracy', v: '96.4%' },
+  { k: 'Precision', v: '96.5%' },
+  { k: 'Recall', v: '96.4%' },
+  { k: 'F1-score', v: '96.2%' },
+];
+const stack = [
+  { g: 'Machine learning', i: ['TensorFlow', 'ONNX', 'pandas', 'NumPy', 'scikit-learn', 'Matplotlib', 'Seaborn'] },
+  { g: 'Front end', i: ['TypeScript', 'Vite', 'React Router', 'Zod', 'Axios', 'Recharts', 'React Hot Toast', 'AWS Amplify'] },
+  { g: 'Back end', i: ['JavaScript', 'AWS Lambda', 'Amazon DynamoDB', 'Amazon Cognito'] },
+];
+const features = [
+  { t: 'Authentication', d: 'Register, log in and reset a password, backed by Amazon Cognito.' },
+  { t: 'Analytics dashboard', d: 'Customer totals, average data usage and spend, complaint counts, and charts of data usage, video usage and call duration.' },
+  { t: 'Offer recommendation', d: 'A form takes a customer’s payment type, device brand, data and video usage, call duration, SMS and top-up frequency, monthly expense, travel score and complaint count, and returns the best-matching offers, such as a roaming pass, a data booster or a device upgrade.' },
+  { t: 'API key management', d: 'Users create, copy, rotate and revoke the key that authenticates their calls to the public API.' },
+  { t: 'API documentation', d: 'A built-in reference with the base URL, authentication, the product endpoint, and success and error responses.' },
+];
+---
+<Base title={title} description={description}>
+<a class="skip" href="#main">Skip to content</a>
+<header class="strip"><div class="wrap"><b><a href="/" class="home">{profile.short}</a></b><nav><a href="/#g-project">All projects</a><a href={profile.links.github}>GitHub</a><a class="btn small" href={`mailto:${profile.email}`}>Email me</a></nav></div></header>
+<main id="main" class="cs">
+<section class="wrap head">
+  <p class="crumb"><a href="/#g-project">Projects</a> / Case study</p>
+  <h1>Telco Match</h1>
+  <p class="lead">A recommendation system that reads how a telecom customer actually behaves and suggests the offer that fits, served through a website and an API.</p>
+  <dl class="facts">
+    <div><dt>Type</dt><dd>Team project, five people</dd></div>
+    <div><dt>My role</dt><dd>Backend and project manager</dd></div>
+    <div><dt>Year</dt><dd>2025</dd></div>
+    <div><dt>Source</dt><dd>Not public</dd></div>
+  </dl>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-problem">
+  <h2 id="h-problem">The problem</h2>
+  <div class="cols">
+    <div>
+      <p>Telecom offers are hard to compare. One package can be split into a general quota, a streaming-only quota and a 4G-only quota, and then expire after 28 days instead of a calendar month.</p>
+      <p>Customers complain about this in public. Some ask why the validity period shrank from 30 days to 28. The operator’s reply is that 28 days is now standard across the industry and that it sells packages with other validity periods.</p>
+      <p>The gap is on the operator’s side too. Offers are pushed broadly, while the data to match each customer to a relevant offer sits unused.</p>
+    </div>
+    <aside class="card">
+      <h3>Three questions we set out to answer</h3>
+      <ol class="num">
+        <li>How do we manage and analyze customer behavior data to learn which offers are relevant to each customer?</li>
+        <li>Which modeling approach gives accurate recommendations?</li>
+        <li>How do we design a system so the company can access and use the model’s results?</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-approach">
+  <h2 id="h-approach">The approach</h2>
+  <p class="intro">Two steps. A model turns behavior into a vector, then a similarity search finds the closest offers.</p>
+  <ol class="flow">
+    <li><b>Customer behavior</b><span>Usage, spend, device, top-up and complaint data</span></li>
+    <li><b>Multi-layer perceptron</b><span>Trained on the behavior data and exported to ONNX. Produces an embedding of the customer</span></li>
+    <li><b>Cosine similarity</b><span>Compares the embedding with the offers and ranks the closest</span></li>
+    <li><b>Recommended offers</b><span>Returned through the website and the API</span></li>
+  </ol>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-results">
+  <h2 id="h-results">Model performance</h2>
+  <ul class="metrics">
+    {metrics.map((m) => <li><b>{m.v}</b><span>{m.k}</span></li>)}
+  </ul>
+  <p class="fine">Scores as reported in the team’s project presentation.</p>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-solution">
+  <h2 id="h-solution">What we built</h2>
+  <p class="intro">The model is usable two ways. People use the website. Other company systems call the API.</p>
+  <ul class="features">
+    {features.map((f) => <li><h3>{f.t}</h3><p>{f.d}</p></li>)}
+  </ul>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-stack">
+  <h2 id="h-stack">Tech stack</h2>
+  <div class="stack3">
+    {stack.map((s) => <div class="card"><h3>{s.g}</h3><ul class="chips">{s.i.map((x) => <li>{x}</li>)}</ul></div>)}
+  </div>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-impact">
+  <h2 id="h-impact">Expected business impact</h2>
+  <ul class="three">
+    <li><b>01</b>Relevant offers for each customer</li>
+    <li><b>02</b>A higher conversion rate</li>
+    <li><b>03</b>Better customer satisfaction</li>
+  </ul>
+  <p class="fine">These are goals set in the proposal. The project was not deployed to real customers, so there are no measured business results.</p>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-rollout">
+  <h2 id="h-rollout">Rollout plan</h2>
+  <div class="cols">
+    <ol class="phases">
+      <li><b>Phase 1</b><span>API integration</span></li>
+      <li><b>Phase 2</b><span>Testing and validation</span></li>
+      <li><b>Phase 3</b><span>Full implementation</span></li>
+    </ol>
+    <div class="card">
+      <h3>What it would need</h3>
+      <p>A software engineer, a data scientist and a server. The main running cost is server maintenance or rental.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-role">
+  <h2 id="h-role">My part</h2>
+  <p>I worked on the backend and managed the project, in a team of five: two on machine learning and three on front end and back end. The backend is the serverless API on AWS Lambda, with user accounts in Cognito and data in DynamoDB.</p>
+  <p class="actions"><a class="btn" href="/#g-project">Back to all projects</a><a class="btn ghost" href={`mailto:${profile.email}?subject=Telco%20Match`}>Ask me about it</a></p>
+</section>
+</main>
+</Base>
+
+<style>
+.cs{background:var(--night)}
+.home{text-decoration:none}
+.head{padding-block:clamp(2.5rem,8vh,5rem) 1rem}
+.crumb{font-weight:700;color:#c9d2ff;font-size:.95rem}
+.head h1{margin-top:.6rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.6rem;margin-top:1.8rem}
+.facts div{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:.9rem;padding:.7rem 1rem}
+.facts dt{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--project)}
+.facts dd{font-weight:700}
+.sec{padding-block:clamp(2rem,6vh,3.5rem);border-top:1px solid #ffffff1a}
+.sec h2{font-size:clamp(1.7rem,3.6vw,2.4rem);font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.sec p{margin-top:.8rem;max-width:62ch;color:#dfe5ff}
+.sec .intro{color:#c9d2ff}
+.sec .fine{font-size:.9rem;color:#c9d2ff}
+.cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1.5rem 2.5rem;align-items:start;margin-top:.4rem}
+.card{background:var(--paper);color:var(--ink);border-radius:1.1rem;padding:1.3rem 1.5rem;margin-top:.8rem}
+.card h3{font-size:1.1rem;line-height:1.25}
+.card p{color:var(--muted)}
+.num{display:grid;gap:.7rem;margin-top:.8rem;counter-reset:n}
+.num li{counter-increment:n;display:grid;grid-template-columns:1.7rem 1fr;gap:.7rem;color:var(--muted)}
+.num li::before{content:counter(n);display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--project);color:#101830;font-weight:800;font-size:.85rem}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-top:1.4rem}
+.flow li{position:relative;background:#ffffff0d;border:1px solid #ffffff1f;border-top:4px solid var(--project);border-radius:.9rem;padding:.9rem 1rem}
+.flow b{display:block;font-size:1.02rem}
+.flow span{display:block;margin-top:.25rem;font-size:.92rem;color:#c9d2ff;line-height:1.4}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-top:1.4rem}
+.metrics li{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:.9rem;padding:1rem;text-align:center}
+.metrics b{display:block;font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:900;color:var(--project);letter-spacing:-.02em}
+.metrics span{font-weight:700;color:#dfe5ff}
+.features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin-top:1.4rem}
+.features li{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:.9rem;padding:1rem 1.2rem}
+.features li:nth-child(3){grid-column:1/-1}
+.features h3{font-size:1.05rem}
+.features p{margin-top:.3rem;font-size:.97rem}
+.stack3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-top:.6rem}
+.stack3 .card{margin-top:0}
+.cs .chips{justify-content:flex-start;margin-top:.7rem;max-width:none;gap:.4rem}
+.cs .chips li{border-color:#14182e55;color:var(--ink);font-size:.86rem}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-top:1.4rem}
+.three li{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:.9rem;padding:1rem 1.2rem;font-weight:700}
+.three b{display:block;font-size:1.6rem;color:var(--work);font-weight:900}
+.phases{display:grid;gap:.6rem;margin-top:.8rem}
+.phases li{display:flex;gap:1rem;align-items:baseline;background:#ffffff0d;border:1px solid #ffffff1f;border-radius:.9rem;padding:.8rem 1.1rem}
+.phases b{color:var(--learn);min-width:4.5rem}
+.phases span{font-weight:700}
+.cs .actions{margin-top:1.4rem}
+@media (max-width:56rem){
+  .cols,.stack3,.three{grid-template-columns:1fr}
+  .flow,.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .features{grid-template-columns:1fr}
+}
+@media (max-width:40rem){.flow{grid-template-columns:1fr}}
+</style>
