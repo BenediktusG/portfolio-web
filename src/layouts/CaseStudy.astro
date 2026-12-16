@@ -31,6 +31,13 @@ const { title, description } = Astro.props;
 .card p{color:var(--muted)}
 .plain{display:grid;gap:.35rem;margin-top:.7rem;color:var(--muted);font-size:.97rem}
 .plain li::before{content:"\2022\00a0";color:#0a5a45;font-weight:900}
+.sec code{font-size:.92em;background:#ffffff1a;border-radius:.3rem;padding:.05rem .35rem}
+.plain.wide{margin-top:1rem;color:#dfe5ff;max-width:68ch;gap:.6rem}
+.plain.wide li::before{color:var(--project)}
+.algs{margin-top:.8rem}
+.algs .k{margin:0;font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#4f566f}
+.algs .chips{margin-top:.3rem}
+.card .fine2{margin-top:.9rem;font-size:.9rem}
 .num{display:grid;gap:.7rem;margin-top:.8rem;counter-reset:n}
 .num li{counter-increment:n;display:grid;grid-template-columns:1.7rem 1fr;gap:.7rem;color:var(--muted)}
 .num li::before{content:counter(n);display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--project);color:#101830;font-weight:800;font-size:.85rem}

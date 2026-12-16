@@ -76,7 +76,7 @@ const projects: Item[] = [
     title: 'Post-quantum JWT benchmark',
     meta: 'Thesis, in progress · Go, k6, Docker',
     text: 'Six signature algorithms through the same request path, load-tested with k6. Results are still being collected.',
-    link: { href: `${gh}/mldsa-jwt-benchmark`, label: 'GitHub' },
+    link: { href: '/case-studies/jwt-benchmark', label: 'Read the case study' },
   },
 ];
 

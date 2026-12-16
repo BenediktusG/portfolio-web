@@ -1,0 +1,131 @@
+---
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { profile } from '../../data/portfolio';
+
+const repo = `${profile.links.github}/mldsa-jwt-benchmark`;
+const title = `Post-quantum JWT benchmark case study | ${profile.name}`;
+const description = 'Case study of a thesis in progress: a controlled benchmark of three ECDSA and three ML-DSA signature algorithms in one JWT service, with 960 pinned, load-tested runs in Go and k6.';
+
+const algs = [
+  { g: 'ECDSA', i: ['ES256', 'ES384', 'ES512'] },
+  { g: 'ML-DSA, post-quantum', i: ['ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87'] },
+];
+const matrix = [
+  { b: '6', s: 'algorithms' },
+  { b: '2', s: 'operations: issue and verify' },
+  { b: '4', s: 'load levels: 1, 10, 100, 1000 virtual users' },
+  { b: '20', s: 'rounds of every scenario' },
+];
+const phases = [
+  { b: '15 s ramp-up', s: 'Virtual users climb to the target. Not measured' },
+  { b: '60 s measurement', s: 'The window that counts' },
+  { b: 'Up to 30 s drain', s: 'Requests in flight finish. Their responses still count if they started in the window' },
+];
+const control = [
+  { t: 'Pinned CPUs', d: 'The server container runs on exactly four logical CPUs: both threads of two different physical cores. Those CPUs are isolated from the kernel scheduler and kept out of the default interrupt affinity. The runner checks all of this before it starts.' },
+  { t: 'Fixed resources', d: 'The server gets 1 GB of memory and GOMAXPROCS=4. The load generator and the orchestrator stay on separate housekeeping CPUs.' },
+  { t: 'Offline runs', d: 'The experiment can run with no network. Docker BuildKit is off so it uses the cached base image, and k6 usage reporting is switched off, so no background traffic interrupts the pinned CPUs.' },
+  { t: 'Fixed order, no shuffling', d: 'The 960 runs follow one fixed schedule, with each scenario repeated 20 times in a row. The schedule has no random seed.' },
+  { t: 'Fresh process per run', d: 'The image is built once and the server process is recreated for every run, then stopped when k6 finishes.' },
+  { t: 'Same path for every algorithm', d: 'HTTP handling, JWS serialization and claim validation are identical. Header and body size limits are the same. Only the signature operation changes.' },
+];
+const integrity = [
+  'Before each run the runner checks that the server image ID and the host files still in use (compose file, k6 scenario, schedule, mounted keys) are unchanged.',
+  'Metadata records tool versions, source and config hashes, the image ID, CPU topology, resource allocation, token and payload sizes, and the success count.',
+  'A run that fails or has zero successes stops the schedule so the cause gets reviewed.',
+  'Excluding a run needs a written reason in a file. Low numbers caused by system load are not a valid reason. Analysis rejects two valid runs at the same schedule index.',
+  'Private keys and token identities never reach metadata or metric summaries. The temporary token file is created with 0600 permissions and deleted after k6 exits.',
+];
+const stack = [
+  { g: 'Service', i: ['Go 1.27.1 standard library', 'net/http', 'OpenAPI 3.1'] },
+  { g: 'Load and orchestration', i: ['k6', 'Docker and Compose', 'Go orchestrator'] },
+  { g: 'Analysis', i: ['Go', 'CSV output'] },
+];
+---
+<CaseStudy title={title} description={description}>
+<section class="wrap head">
+  <p class="crumb"><a href="/#g-project">Projects</a> / Case study</p>
+  <h1>Post-quantum JWT benchmark</h1>
+  <p class="lead">A thesis project that measures what it costs to sign and verify JSON Web Tokens with post-quantum signatures, compared with ECDSA, under controlled load.</p>
+  <dl class="facts">
+    <div><dt>Type</dt><dd>Thesis, in progress</dd></div>
+    <div><dt>Year</dt><dd>2026</dd></div>
+    <div><dt>Planned runs</dt><dd>960</dd></div>
+    <div><dt>Code</dt><dd><a href={repo}>GitHub</a></dd></div>
+  </dl>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-question">
+  <h2 id="h-question">The question</h2>
+  <div class="cols">
+    <div>
+      <p>JWTs are signed with classical algorithms such as ECDSA. A large enough quantum computer could break those, and ML-DSA is the lattice-based signature standard meant to replace them.</p>
+      <p>Its keys and signatures are larger, and signing and verifying take different amounts of time. This project asks how much that changes the throughput and latency of a token service that issues and verifies JWTs.</p>
+      <p>The goal is a fair comparison. That needs one service where only the signature algorithm differs, and a test environment quiet enough that the differences are the algorithm and not the machine.</p>
+    </div>
+    <aside class="card">
+      <h3>Algorithms compared</h3>
+      {algs.map((a) => <div class="algs"><p class="k">{a.g}</p><ul class="chips">{a.i.map((x) => <li>{x}</li>)}</ul></div>)}
+      <p class="fine2">All signing uses the Go standard library.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-service">
+  <h2 id="h-service">The service under test</h2>
+  <p>A stateless HTTP service with three endpoints. <code>POST /token?alg=…</code> issues a JWT for a subject from <code>vu-0001</code> to <code>vu-1000</code>. <code>GET /protected?alg=…</code> verifies a Bearer token. <code>GET /healthz</code> only tells the orchestrator the server is ready.</p>
+  <p>Clients use persistent connections over loopback, with no TLS and no proxy, so network cost does not hide the signature cost. The API is described in an OpenAPI 3.1 file you can open in Swagger UI.</p>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-design">
+  <h2 id="h-design">Experiment design</h2>
+  <ul class="metrics">
+    {matrix.map((m) => <li><b>{m.b}</b><span>{m.s}</span></li>)}
+  </ul>
+  <p class="intro">6 × 2 × 4 × 20 gives 960 runs. Each run has three phases.</p>
+  <ol class="flow">
+    {phases.map((x) => <li><b>{x.b}</b><span>{x.s}</span></li>)}
+  </ol>
+  <p>Three numbers are recorded per run. <b>Throughput</b> is the successful requests that started and finished inside the 60-second window, divided by 60. <b>Mean latency</b> and <b>P99 latency</b> use successful requests that started inside the window. Failed requests do not count toward any of the three.</p>
+  <p>k6 computes mean and P99 at the end of each run, and only those summaries are stored. That avoids huge time-series CSV files. The plan started with five rounds per scenario and was raised to 20, so the spread between rounds can be measured.</p>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-control">
+  <h2 id="h-control">Controlling the machine</h2>
+  <p class="intro">A benchmark is only as good as its noise floor. These are the measures taken to keep the machine out of the result.</p>
+  <ul class="features">
+    {control.map((d) => <li><h3>{d.t}</h3><p>{d.d}</p></li>)}
+  </ul>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-integrity">
+  <h2 id="h-integrity">Keeping the data honest</h2>
+  <ul class="plain wide">
+    {integrity.map((x) => <li>{x}</li>)}
+  </ul>
+  <p>The code is checked with <code>go test -race</code>, <code>go vet</code> and a <code>k6 inspect</code> pass. A smoke test builds the server image and sends one issue and one verify request through k6, then checks that the raw output goes through analysis. Each validation result is saved with the hash of the code and config it ran against.</p>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-analysis">
+  <h2 id="h-analysis">Analysis</h2>
+  <p>A Go analysis command turns the run summaries into four tables: <b>per run</b>, <b>summary</b> (mean, sample standard deviation, coefficient of variation and count per scenario), <b>comparison</b> (each ML-DSA result against ECDSA, as a relative difference) and <b>exclusions</b> (every excluded run and its reason).</p>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-status">
+  <h2 id="h-status">Where it stands</h2>
+  <p>The service, load scenario, orchestrator and analysis tools are built and validated. The 960-run data collection is still in progress, so this page has no results yet. I will add them here once the full matrix is done and analyzed, and not before.</p>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-stack">
+  <h2 id="h-stack">Tech stack</h2>
+  <div class="stack3">
+    {stack.map((s) => <div class="card"><h3>{s.g}</h3><ul class="chips">{s.i.map((x) => <li>{x}</li>)}</ul></div>)}
+  </div>
+</section>
+
+<section class="wrap sec" aria-labelledby="h-role">
+  <h2 id="h-role">My part</h2>
+  <p>This is my thesis, and I built all of it: the service, the load scenario, the experiment runner and the analysis.</p>
+  <p class="actions"><a class="btn" href={repo}>See the code on GitHub</a><a class="btn ghost" href="/#g-project">Back to all projects</a></p>
+</section>
+</CaseStudy>
